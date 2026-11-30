@@ -25,7 +25,26 @@ namespace katalog_produktow
             KategorieComboBox.SelectedIndex = 0;
             produkty.Add(new Produkt { Nazwa = "Laptop", Cena = 3000, Ilosc = 5, Kategoria = "Elektronika" });
             produkty.Add(new Produkt { Nazwa = "Koszula", Cena = 100, Ilosc = 10, Kategoria = "Odzież" });
+            produkty.Add(new Produkt { Nazwa = "Słuchawki", Cena = 250, Ilosc = 0, Kategoria = "Elektronika" });
+            produkty.Add(new Produkt { Nazwa = "Monitor", Cena = 900, Ilosc = 3, Kategoria = "Elektronika" });
+            produkty.Add(new Produkt { Nazwa = "Kurtka", Cena = 450, Ilosc = 2, Kategoria = "Odzież" });
+            produkty.Add(new Produkt { Nazwa = "Lalka (powieść)", Cena = 39, Ilosc = 25, Kategoria = "Książki" });
+            produkty.Add(new Produkt { Nazwa = "Atlas świata", Cena = 89, Ilosc = 0, Kategoria = "Książki" });
+            produkty.Add(new Produkt { Nazwa = "Krzesło biurowe", Cena = 650, Ilosc = 4, Kategoria = "Meble" });
             //ListaProduktow.ItemsSource = produkty;
+
+            List<Produkt> tanieProdukty = new List<Produkt>();
+            foreach (var produkt in produkty)
+            {
+                if (produkt.Cena < 100)
+                {
+                    tanieProdukty.Add(produkt);
+                }
+            }
+            var tanieProduktyLinq = produkty.Where(p => p.Cena < 100).ToList();
+            var tanieProduktyLinqSorted = tanieProduktyLinq.OrderBy(p => p.Cena).ToList();
+            var elektronikaProdukty = produkty.Where(p => p.Kategoria == "Elektronika").ToList();
+            var pierwszyProdukt = produkty.FirstOrDefault(p => p.Kategoria == "Elektronika");
             DataContext = this;
         }
 
@@ -118,6 +137,24 @@ namespace katalog_produktow
             p.Ilosc = ilosc;
             WynicBlock.Text = $"Zapisano zmiany dla produktu {p.Nazwa}";
 
+        }
+
+        private void LinqTest(object sender, RoutedEventArgs e)
+        {
+            List<Produkt> braki = produkty.Where(p => p.Ilosc == 0).ToList();
+            List<String> brakiNazwy = braki.Select(p => p.Nazwa).ToList();
+            string brakNaStanie = String.Join(", ", brakiNazwy);
+
+            Produkt? zabawka = produkty.FirstOrDefault(p => p.Kategoria == "Zabawki");
+            string zabawkaNazwa = zabawka == null ? "brak" : zabawka.Nazwa;
+
+            string finalnyTekst = String.Empty;
+            finalnyTekst += "Braki na stanie: " + brakNaStanie + "\n";
+            finalnyTekst += "Ilość elektroniki: " + produkty.Where(p => p.Kategoria == "Elektronika").Count() + "\n";
+            finalnyTekst += "Droższe niż 5000 zł: " + produkty.Any(p => p.Cena > 5000) + "\n";
+            finalnyTekst += "Pierwsza zabawka: " + zabawkaNazwa + "\n";
+
+            MessageBox.Show(finalnyTekst, "Wyniki LINQ", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 }
