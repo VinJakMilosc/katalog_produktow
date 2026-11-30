@@ -151,5 +151,35 @@ namespace katalog_produktow
             WynicBlock.Text = $"Zapisano zmiany dla produktu {p.Nazwa}";
 
         }
+        private void LinqTest(object sender, RoutedEventArgs e)
+        {
+            //selectem zmieniamy produkt na jego nazwe
+            //(wybieramy sobie nazwę z obiektu Produkt)
+            //zmienna będzie zawierała wszystkie nazwy produktów,
+            //których ilość jest równa 0
+            //najpierw wybierz produkty które mają ilość równą 0
+            List<Produkt> braki = produkty.Where(p => p.Ilosc == 0).ToList();
+            //a następnie wybierz ich nazwy
+            List<String> brakiNazwy = braki.Select(p => p.Nazwa).ToList();
+            //połącz wszystkie nazwy produktów w jeden string, oddzielając je przecinkiem
+            string brakNaStanie = String.Join(", ", brakiNazwy);
+
+            //zabawka może być produktem, albo null jeśli nie znajdzie takiego produktu
+            Produkt? zabawka = produkty.FirstOrDefault(p => p.Kategoria == "Zabawki");
+            //zawsze jak uzyjemy FirstOrDefault to musimy sprawdzić czy wynik nie jest null,
+            //bo może nie znaleść takiego produktu
+            //do zabawkaNazwa zapisz nazwe z obiektu albo "brak" jeśli zabawka jest null
+            string zabawkaNazwa = zabawka == null ? "brak" : zabawka.Nazwa;
+
+            string finalnyTekst = String.Empty;
+            finalnyTekst += "Braki na stanie: " + brakNaStanie + "\n";
+            finalnyTekst += "Ilość elektroniki: " + produkty.Where(p => p.Kategoria == "Elektronika").Count() + "\n";
+            finalnyTekst += "Droższe niż 5000 zł: " + produkty.Any(p => p.Cena > 5000) + "\n";
+            finalnyTekst += "Pierwsza zabawka: " + zabawkaNazwa + "\n";
+
+            MessageBox.Show(finalnyTekst, "Wyniki LINQ", MessageBoxButton.OK, MessageBoxImage.Information);
+
+
+        }
     }
 }
