@@ -21,13 +21,45 @@ namespace katalog_produktow
         public MainWindow()
         {
             InitializeComponent();
-            KategorieComboBox.ItemsSource = new string[] { "Elektronika", "Odzież", "Książki", "Meble"};
+            KategorieComboBox.ItemsSource = new string[] { "Elektronika", "Odzież", "Książki", "Meble" };
             KategorieComboBox.SelectedIndex = 0;
-            produkty.Add(new Produkt { Nazwa = "Laptop", Cena = 3000, Ilosc = 5, Kategoria = "Elektronika" });
-            produkty.Add(new Produkt { Nazwa = "Koszula", Cena = 100, Ilosc = 10, Kategoria = "Odzież" });
+            produkty.Add(new Produkt { Nazwa = "Laptop", Cena = 3500, Ilosc = 5, Kategoria = "Elektronika" });
+            produkty.Add(new Produkt { Nazwa = "Koszula", Cena = 120, Ilosc = 10, Kategoria = "Odzież" });
+            produkty.Add(new Produkt { Nazwa = "Słuchawki", Cena = 250, Ilosc = 0, Kategoria = "Elektronika" });
+            produkty.Add(new Produkt { Nazwa = "Monitor", Cena = 900, Ilosc = 3, Kategoria = "Elektronika" });
+            produkty.Add(new Produkt { Nazwa = "Kurtka", Cena = 450, Ilosc = 2, Kategoria = "Odzież" });
+            produkty.Add(new Produkt { Nazwa = "Lalka (powieść)", Cena = 39, Ilosc = 25, Kategoria = "Książki" });
+            produkty.Add(new Produkt { Nazwa = "Atlas świata", Cena = 89, Ilosc = 0, Kategoria = "Książki" });
+            produkty.Add(new Produkt { Nazwa = "Krzesło biurowe", Cena = 650, Ilosc = 4, Kategoria = "Meble" });
             //ListaProduktow.ItemsSource = produkty;
+
+            List<Produkt> tanieProdukty = new List<Produkt>();
+            foreach (var produkt in produkty)
+            {
+                if (produkt.Cena < 100)
+                {
+                    tanieProdukty.Add(produkt);
+                }
+            }
+            //albo w formie LINQ:
+            var tanieProduktyLinq = produkty.Where(p => p.Cena < 100).ToList();
+            //mogę to jeszcze posortować po cenie rosnąco:
+            var tanieProduktyLinqSorted = tanieProduktyLinq.OrderBy(p => p.Cena).ToList();
+            //ListaProduktow.ItemsSource = produkty;
+            //produkty z kategorii "Elektronika" do innej listy:
+            var elektronikaProdukty = produkty.Where(p => p.Kategoria == "Elektronika").ToList();
+            //jeśli nie wiesz czy w kolekcji coś jest to możesz użyć FirstOrDefault,
+            //który zwróci null jeśli nie znajdzie elementu
+            var pierwszyProdukt = produkty.FirstOrDefault(p => p.Kategoria == "Elektronika");
+            //zamiast przypisywać itemsource możemmy ustalić kontekst danych dla całego okna,
+            //wtedy wszystkie kontrolki w tym oknie mogą korzystać z tego kontekstu
+            //i przez to czytać dane z właściwości tego okna (czyli z MainWindow)
+            //takie jak public ObservableCollection<Produkt> produkty { get; set; }
             DataContext = this;
         }
+
+  
+        
 
         private void Oblicz(object sender, RoutedEventArgs e)
         {
