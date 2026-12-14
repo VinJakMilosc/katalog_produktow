@@ -9,6 +9,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Collections.ObjectModel;
+using System.Net.Http.Headers;
+using System.ComponentModel;
 
 namespace katalog_produktow
 {
@@ -18,6 +20,7 @@ namespace katalog_produktow
     public partial class MainWindow : Window
     {
         public ObservableCollection<Produkt> produkty { get; set; } = new ObservableCollection<Produkt>();
+        private ICollectionView widok;
         public MainWindow()
         {
             InitializeComponent();
@@ -46,6 +49,21 @@ namespace katalog_produktow
             var elektronikaProdukty = produkty.Where(p => p.Kategoria == "Elektronika").ToList();
             var pierwszyProdukt = produkty.FirstOrDefault(p => p.Kategoria == "Elektronika");
             DataContext = this;
+            widok = CollectionViewSource.GetDefaultView(produkty);
+            widok.Filter = PasujeDoFiltra;
+        }
+
+        private bool PasujeDoFiltra(object o)
+        {
+            if (o is not Produkt p) return false;
+            string szukanaNazwa = SzukajTextBox.Text.Trim().ToLower();
+            if (string.IsNullOrEmpty(szukanaNazwa)) return true;
+            return p.Nazwa.ToLower().Contains(szukanaNazwa);
+        }
+
+        private void SzukajTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            widok?.Refresh();
         }
 
         private void Oblicz(object sender, RoutedEventArgs e)
@@ -139,15 +157,15 @@ namespace katalog_produktow
 
         }
 
-        private void LinqTest(object sender, RoutedEventArgs e)
+       
+
+        private void TestLINQ(object sender, RoutedEventArgs e)
         {
             List<Produkt> braki = produkty.Where(p => p.Ilosc == 0).ToList();
             List<String> brakiNazwy = braki.Select(p => p.Nazwa).ToList();
             string brakNaStanie = String.Join(", ", brakiNazwy);
-
             Produkt? zabawka = produkty.FirstOrDefault(p => p.Kategoria == "Zabawki");
             string zabawkaNazwa = zabawka == null ? "brak" : zabawka.Nazwa;
-
             string finalnyTekst = String.Empty;
             finalnyTekst += "Braki na stanie: " + brakNaStanie + "\n";
             finalnyTekst += "Ilość elektroniki: " + produkty.Where(p => p.Kategoria == "Elektronika").Count() + "\n";
@@ -156,5 +174,7 @@ namespace katalog_produktow
 
             MessageBox.Show(finalnyTekst, "Wyniki LINQ", MessageBoxButton.OK, MessageBoxImage.Information);
         }
+
+      
     }
 }
