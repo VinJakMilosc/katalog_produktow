@@ -24,17 +24,18 @@ namespace katalog_produktow
         public MainWindow()
         {
             InitializeComponent();
-            KategorieComboBox.ItemsSource = new string[] { "Elektronika", "Odzież", "Książki", "Meble"};
+            KategorieComboBox.ItemsSource = new string[] { "Elektronika", "Odzież", "Książki", "Meble" };
             KategorieComboBox.SelectedIndex = 0;
             produkty.Add(new Produkt { Nazwa = "Laptop", Cena = 3000, Ilosc = 5, Kategoria = "Elektronika" });
             produkty.Add(new Produkt { Nazwa = "Koszula", Cena = 100, Ilosc = 10, Kategoria = "Odzież" });
+            produkty.Add(new Produkt { Nazwa = "Laptop", Cena = 3500, Ilosc = 5, Kategoria = "Elektronika" });
+            produkty.Add(new Produkt { Nazwa = "Koszula", Cena = 120, Ilosc = 10, Kategoria = "Odzież" });
             produkty.Add(new Produkt { Nazwa = "Słuchawki", Cena = 250, Ilosc = 0, Kategoria = "Elektronika" });
             produkty.Add(new Produkt { Nazwa = "Monitor", Cena = 900, Ilosc = 3, Kategoria = "Elektronika" });
             produkty.Add(new Produkt { Nazwa = "Kurtka", Cena = 450, Ilosc = 2, Kategoria = "Odzież" });
             produkty.Add(new Produkt { Nazwa = "Lalka (powieść)", Cena = 39, Ilosc = 25, Kategoria = "Książki" });
             produkty.Add(new Produkt { Nazwa = "Atlas świata", Cena = 89, Ilosc = 0, Kategoria = "Książki" });
             produkty.Add(new Produkt { Nazwa = "Krzesło biurowe", Cena = 650, Ilosc = 4, Kategoria = "Meble" });
-            //ListaProduktow.ItemsSource = produkty;
 
             List<Produkt> tanieProdukty = new List<Produkt>();
             foreach (var produkt in produkty)
@@ -48,9 +49,13 @@ namespace katalog_produktow
             var tanieProduktyLinqSorted = tanieProduktyLinq.OrderBy(p => p.Cena).ToList();
             var elektronikaProdukty = produkty.Where(p => p.Kategoria == "Elektronika").ToList();
             var pierwszyProdukt = produkty.FirstOrDefault(p => p.Kategoria == "Elektronika");
-            DataContext = this;
             widok = CollectionViewSource.GetDefaultView(produkty);
             widok.Filter = PasujeDoFiltra;
+            FiltrKategoriiComboBox.ItemsSource = new string[] { "Wszystkie", "Elektronika", "Odzież", "Książki", "Meble" };
+            FiltrKategoriiComboBox.SelectedIndex = 0; //wybierz "Wszystkie" jako domyślnie
+            //wypełniamy comboboxa od sortowania
+            SortowanieComboBox.ItemsSource = new string[] { "Brak", "Alfabetycznie", "Cena rosnąco", "Cena malejąco" };
+            SortowanieComboBox.SelectedIndex = 0; //wybierz "Brak" jako domyślnie
         }
 
         private bool PasujeDoFiltra(object o)
@@ -65,6 +70,9 @@ namespace katalog_produktow
         {
             widok?.Refresh();
         }
+
+  
+        
 
         private void Oblicz(object sender, RoutedEventArgs e)
         {
@@ -166,6 +174,25 @@ namespace katalog_produktow
             string brakNaStanie = String.Join(", ", brakiNazwy);
             Produkt? zabawka = produkty.FirstOrDefault(p => p.Kategoria == "Zabawki");
             string zabawkaNazwa = zabawka == null ? "brak" : zabawka.Nazwa;
+        private void LinqTest(object sender, RoutedEventArgs e)
+        {
+            //selectem zmieniamy produkt na jego nazwe
+            //(wybieramy sobie nazwę z obiektu Produkt)
+            //zmienna będzie zawierała wszystkie nazwy produktów,
+            //których ilość jest równa 0
+            //najpierw wybierz produkty które mają ilość równą 0
+            List<Produkt> braki = produkty.Where(p => p.Ilosc == 0).ToList();
+            //a następnie wybierz ich nazwy
+            List<String> brakiNazwy = braki.Select(p => p.Nazwa).ToList();
+            //połącz wszystkie nazwy produktów w jeden string, oddzielając je przecinkiem
+            string brakNaStanie = String.Join(", ", brakiNazwy);
+
+            //zabawka może być produktem, albo null jeśli nie znajdzie takiego produktu
+            Produkt? zabawka = produkty.FirstOrDefault(p => p.Kategoria == "Zabawki");
+            //zawsze jak uzyjemy FirstOrDefault to musimy sprawdzić czy wynik nie jest null,
+            //bo może nie znaleść takiego produktu
+            //do zabawkaNazwa zapisz nazwe z obiektu albo "brak" jeśli zabawka jest null
+            string zabawkaNazwa = zabawka == null ? "brak" : zabawka.Nazwa;
             string finalnyTekst = String.Empty;
             finalnyTekst += "Braki na stanie: " + brakNaStanie + "\n";
             finalnyTekst += "Ilość elektroniki: " + produkty.Where(p => p.Kategoria == "Elektronika").Count() + "\n";
@@ -173,8 +200,5 @@ namespace katalog_produktow
             finalnyTekst += "Pierwsza zabawka: " + zabawkaNazwa + "\n";
 
             MessageBox.Show(finalnyTekst, "Wyniki LINQ", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-      
     }
 }
